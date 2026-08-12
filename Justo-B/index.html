@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GASTROBI</title>
+    <link rel="shortcut icon" href="#">
+
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+</head>
+
+<body>
+
+    <div class="sidebar">
+        <div class="logo">
+            <img src="assets/logo.png" alt="Justo Brandzen">
+            <h2>JUSTO BRANDZEN</h2>
+            <p>Business Intelligence</p>
+        </div>
+        <ul>
+            <li onclick="mostrar('general',this)" class="activo">
+                <i class="fa-solid fa-chart-line"></i>
+                <span>Resumen</span>
+            </li>
+            <li onclick="mostrar('mozos',this)">
+                <i class="fa-solid fa-user-group"></i>
+                <span>Mozos</span>
+            </li>
+            <li onclick="mostrar('cocina',this)">
+                <i class="fa-solid fa-kitchen-set"></i>
+                <span>Cocina</span>
+            </li>
+            <li onclick="mostrar('delivery',this)">
+                <i class="fa-solid fa-motorcycle"></i>
+                <span>Delivery</span>
+            </li>
+            <li onclick="mostrar('pedidosya',this)">
+                <i class="fa-solid fa-mobile-screen"></i>
+                <span>PedidosYa</span>
+            </li>
+            <li onclick="mostrar('precios',this)">
+                <i class="fa-solid fa-dollar-sign"></i>
+                <span>Precios</span>
+            </li>
+        </ul>
+    </div>
+
+    <div class="contenido">
+
+        <header>
+            <div>
+                <h1>Resumen ejecutivo</h1>
+                <div class="ultima-actualizacion">
+                    <i class="fa-solid fa-clock"></i>
+                    <span id="ultimaActualizacion"></span>
+                </div>
+                <p style="color:#94a3b8;margin-top:8px;"></p>
+            </div>
+
+            <div class="comparacion">
+                <select id="mesActual"></select>
+                <span>VS</span>
+                <select id="mesComparacion"></select>
+            </div>
+        </header>
+
+        <section id="estadoGeneral" class="estado-general">
+            <div class="estado-icono">🟢</div>
+            <div>
+                <h2 id="tituloEstado">Restaurante Saludable</h2>
+                <p id="detalleEstado">Todos los indicadores se encuentran dentro de los parámetros esperados.</p>
+            </div>
+        </section>
+
+        <section class="kpis" id="kpis"></section>
+
+        <section id="contenido-principal">
+
+            <!-- RESUMEN GENERAL -->
+            <div id="general">
+                <div class="selector-grafico">
+                    <label for="indicadorGrafico">Indicador:</label>
+                    <select id="indicadorGrafico">
+                        <option value="Cubiertos">Cubiertos</option>
+                        <option value="Delivery">Delivery</option>
+                        <option value="Pedido Ya">Pedido Ya</option>
+                        <option value="Menú Ejecutivo">Menú Ejecutivo</option>
+                        <option value="Costo de mercaderia %">Costo de mercadería</option>
+                        <option value="Costo desperdicio %">Costo desperdicio</option>
+                        <option value="Aumento de Carta %">Aumento de Carta</option>
+                        <option value="Aumento mercaderia %">Aumento mercadería</option>
+                    </select>
+                </div>
+                
+                <div class="grafico">
+                    <canvas id="ventas"></canvas>
+                </div>
+                
+                <div class="resumen-card">
+                    <h2>📋 Resumen Ejecutivo</h2>
+                    <div id="resumenEjecutivo"></div>
+                </div>
+
+                <div class="highlights-card">
+                    <h2>🏆 Highlights del período</h2>
+                    <div id="highlights" class="highlights-grid"></div>
+                </div>
+            </div>
+
+            <!-- MÓDULO MOZOS (OPTIMIZADO) -->
+            <div id="mozos" class="modulo" style="display:none;">
+
+                <div class="header-modulo">
+                    <h2>🍽 Rendimiento de Mozos</h2>
+                    <div class="filtros-mozos">
+                        <select id="periodoMozos">
+                            <option value="mensual">Mensual</option>
+                            <option value="semanal">Semanal</option>
+                            <option value="diario">Diario</option>
+                        </select>
+                        <select id="fechaMozos"></select>
+                        <select id="mozoSeleccionado">
+                            <option value="Todos">Todos los mozos</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- KPIs DE MOZOS -->
+                <section class="kpis" id="kpisMozos"></section>
+
+                <div style="display: flex; flex-direction: column; gap: 20px; margin-top: 20px;">
+                    
+                    <!-- 1. Gráfico Principal con Tooltip Detallado -->
+                    <div class="card-grafico" style="background: #1e293b; padding: 20px; border-radius: 12px; border: 1px solid #334155;">
+                        <h4 style="color: #f8fafc; margin-bottom: 15px; font-size: 1.1rem; font-weight: 600;">
+                            📊 Ticket Promedio Real vs. Promedio Ideal por Mozo
+                        </h4>
+                        <div style="position: relative; height: 320px; width: 100%;">
+                            <canvas id="chartPromediosMozos"></canvas>
+                        </div>
+                    </div>
+
+                    <div style="display:grid;
+grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+gap:20px;">
+
+    <div class="ranking-card">
+        <h4>💰 Ranking de Ventas</h4>
+        <div id="rankingVentas"></div>
+    </div>
+
+    <div class="ranking-card">
+        <h4>🍽 Ranking de Cubiertos</h4>
+        <div id="rankingCubiertos"></div>
+    </div>
+
+    <div class="ranking-card">
+        <h4>🎯 Ranking Ticket Promedio</h4>
+        <div id="rankingTicket"></div>
+    </div>
+
+    <div class="ranking-card">
+        <h4>💡 Impacto Financiero</h4>
+        <div id="impactoFinanciero"></div>
+    </div>
+
+</div>
+
+                    <h4 style="color:#f8fafc; margin-bottom:5px; font-size:1.1rem; font-weight:600;">
+    📅 Rendimiento por Día de la Semana
+</h4>
+
+<p style="color:#94a3b8; font-size:0.85rem; margin-bottom:18px;">
+    Porcentaje de jornadas en las que el equipo alcanzó o superó la meta de ticket ideal.
+</p>
+
+
+<!-- MEJOR Y PEOR DÍA -->
+
+<div id="resumenDiasMozos" class="resumen-dias-mozos"></div>
+
+
+<!-- GRÁFICO -->
+
+<div style="
+    position:relative;
+    height:300px;
+    width:100%;
+    margin-top:20px;
+">
+
+    <canvas id="chartDiasPromos"></canvas>
+
+</div>
+
+                    <!-- 4. Tabla Consolidada de Desempeño -->
+                    <div class="tabla-card" style="background: #1e293b; padding: 20px; border-radius: 12px; border: 1px solid #334155;">
+                        <h4 style="color: #f8fafc; margin-bottom: 15px;">📝 Resumen de Rendimiento y Consistencia</h4>
+                        <div style="overflow-x: auto;">
+                            <table id="tablaMozos" style="width: 100%; border-collapse: collapse;"></table>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- MÓDULO COCINA CON ESTILOS INTEGRADOS -->
+<div class="cocina-section my-4">
+  
+  <!-- Header y Filtro -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold m-0 text-white">👨‍🍳 Módulo Cocina</h3>
+    <div class="d-flex align-items-center gap-2">
+      <label for="selectMesCocina" class="text-muted small fw-bold">PERÍODO:</label>
+      <select id="selectMesCocina" class="select-mes-custom"></select>
+    </div>
+  </div>
+
+  <!-- Filas de KPIs -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-3 col-6">
+      <div class="kpi-card kpi-cubiertos">
+        <div class="kpi-title">Cubiertos</div>
+        <div id="kpi-cubiertos" class="kpi-value">-</div>
+      </div>
+    </div>
+    <div class="col-md-3 col-6">
+      <div class="kpi-card kpi-compra">
+        <div class="kpi-title">% Compra / Mercadería</div>
+        <div id="kpi-compra" class="kpi-value">-</div>
+      </div>
+    </div>
+    <div class="col-md-3 col-6">
+      <div class="kpi-card kpi-desperdicio">
+        <div class="kpi-title">% Desperdicio</div>
+        <div id="kpi-desperdicio" class="kpi-value">-</div>
+      </div>
+    </div>
+    <div class="col-md-3 col-6">
+      <div class="kpi-card kpi-menu">
+        <div class="kpi-title">Cant. M. Ejecutivo</div>
+        <div id="kpi-cant-menu" class="kpi-value">-</div>
+      </div>
+    </div>
+    <div class="col-md-4 col-12">
+      <div class="kpi-card kpi-plato">
+        <div class="kpi-title">Plato Más Vendido (Carta)</div>
+        <div id="kpi-plato-top" class="kpi-value text-truncate" style="font-size: 1.2rem;">-</div>
+      </div>
+    </div>
+    <div class="col-md-4 col-12">
+      <div class="kpi-card kpi-top-desp">
+        <div class="kpi-title">Plato con Más Desperdicio</div>
+        <div id="kpi-top-desperdicio" class="kpi-value text-truncate" style="font-size: 1.2rem;">-</div>
+      </div>
+    </div>
+    <div class="col-md-4 col-12">
+      <div class="kpi-card kpi-rotura">
+        <div class="kpi-title">Rotura Principal</div>
+        <div id="kpi-roturas-item" class="kpi-value text-truncate" style="font-size: 1.2rem;">-</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenedor de Gráficos -->
+  <div class="row g-4">
+    <div class="col-md-6">
+      <div class="chart-card">
+        <h5>📉 Evolución % Desperdicio vs % Compra</h5>
+        <div style="height: 280px;">
+          <canvas id="chartEvolucionCocina"></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="chart-card">
+        <h5>📅 Menú Ejecutivo Vendido por Día</h5>
+        <div style="height: 280px;">
+          <canvas id="chartMenuPorDia"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+           <section id="delivery" style="display: block;">
+    <!-- ENCABEZADO -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+        <h2 style="margin: 0; color: #ffffff; font-size: 1.5rem; font-weight: 700;">🛵 Operación y Analítica de Delivery</h2>
+        
+        <div>
+            <select id="selectMesDelivery" style="background-color: #1e293b; color: #f8fafc; border: 1px solid #334155; padding: 8px 16px; border-radius: 8px; font-size: 0.9rem;">
+                <option value="TODOS">Todas las fechas (Acumulado)</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- CONTENEDOR DE KPIS -->
+    <div id="kpisDelivery" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px;"></div>
+
+    <!-- FILA 1 DE GRÁFICOS -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px;">
+        <div style="background: #1b2431; border: 1px solid #2d3748; padding: 20px; border-radius: 12px;">
+            <h4 style="color: #f8fafc; margin: 0 0 16px 0; font-weight: 600;">📊 Histórico de Pedidos por Mes</h4>
+            <div style="height: 250px; position: relative;">
+                <canvas id="chartPedidosMensuales"></canvas>
+            </div>
+        </div>
+
+        <div style="background: #1b2431; border: 1px solid #2d3748; padding: 20px; border-radius: 12px;">
+            <h4 style="color: #f8fafc; margin: 0 0 16px 0; font-weight: 600;">📅 Pedidos por Día de la Semana</h4>
+            <div style="height: 250px; position: relative;">
+                <canvas id="chartPedidosPorDia"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- FILA 2 DE GRÁFICOS Y TOPS -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px;">
+        <div style="background: #1b2431; border: 1px solid #2d3748; padding: 20px; border-radius: 12px;">
+            <h4 style="color: #f8fafc; margin: 0 0 16px 0; font-weight: 600;">📈 Incidencia % Rapiboy vs. Comisión</h4>
+            <div style="height: 220px; position: relative;">
+                <canvas id="chartAumentoRapiboy"></canvas>
+            </div>
+        </div>
+
+        <div style="background: #1b2431; border: 1px solid #2d3748; padding: 20px; border-radius: 12px;">
+            <h4 style="color: #f8fafc; margin: 0 0 16px 0; font-weight: 600;">🔥 Top 5 Platos Más Vendidos</h4>
+            <div id="topPlatosMasVendidos" style="display: flex; flex-direction: column; gap: 8px;"></div>
+        </div>
+
+        <div style="background: #1b2431; border: 1px solid #2d3748; padding: 20px; border-radius: 12px;">
+            <h4 style="color: #f8fafc; margin: 0 0 16px 0; font-weight: 600;">🧊 Top 5 Platos Menos Vendidos</h4>
+            <div id="topPlatosMenosVendidos" style="display: flex; flex-direction: column; gap: 8px;"></div>
+        </div>
+    </div>
+</section>
+
+<div id="pedidosya" style="display: none; padding: 20px;">
+
+    <!-- ENCABEZADO Y FILTRO -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+        <h1 style="color: #ffffff; font-size: 24px; font-weight: bold; margin: 0;">📦 Dashboard PedidosYa</h1>
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <label for="selectMesPya" style="color: #a0aec0; font-size: 14px;">Seleccionar Mes:</label>
+            <select id="selectMesPya" style="background-color: #1a202c; color: white; border: 1px solid #4a5568; padding: 8px 12px; border-radius: 6px; outline: none;"></select>
+        </div>
+    </div>
+
+    <!-- TARJETAS KPIS -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 25px;">
+        <div style="background-color: #1a202c; border: 1px solid #2d3748; padding: 18px; border-radius: 10px;">
+            <p style="color: #a0aec0; font-size: 12px; font-weight: bold; text-transform: uppercase; margin: 0 0 5px 0;">Total Pedidos</p>
+            <h3 id="kpiPyaTotalPedidos" style="color: #ffffff; font-size: 26px; font-weight: bold; margin: 0;">0</h3>
+        </div>
+        <div style="background-color: #1a202c; border: 1px solid #2d3748; padding: 18px; border-radius: 10px;">
+            <p style="color: #a0aec0; font-size: 12px; font-weight: bold; text-transform: uppercase; margin: 0 0 5px 0;">Ticket Promedio</p>
+            <h3 id="kpiPyaTicketProm" style="color: #48bb78; font-size: 26px; font-weight: bold; margin: 0;">$ 0</h3>
+        </div>
+        <div style="background-color: #1a202c; border: 1px solid #2d3748; padding: 18px; border-radius: 10px;">
+            <p style="color: #a0aec0; font-size: 12px; font-weight: bold; text-transform: uppercase; margin: 0 0 5px 0;">Tiempo Prom. Preparación</p>
+            <h3 id="kpiPyaTiempoPrep" style="color: #ecc94b; font-size: 26px; font-weight: bold; margin: 0;">0 min</h3>
+        </div>
+        <div style="background-color: #1a202c; border: 1px solid #2d3748; padding: 18px; border-radius: 10px;">
+            <p style="color: #a0aec0; font-size: 12px; font-weight: bold; text-transform: uppercase; margin: 0 0 5px 0;">Pedidos con Reclamos</p>
+            <h3 id="kpiPyaReclamos" style="color: #f56565; font-size: 26px; font-weight: bold; margin: 0;">0</h3>
+        </div>
+    </div>
+
+    <!-- BLOQUE 1: EVOLUCIÓN MENSUAL Y PEDIDOS POR DÍA -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 20px; margin-bottom: 25px;">
+        <div style="background-color: #1a202c; border: 1px solid #2d3748; padding: 20px; border-radius: 10px;">
+            <h4 style="color: #ffffff; font-size: 15px; margin-top: 0; margin-bottom: 15px;">Evolución Pedidos Mensuales</h4>
+            <div style="height: 250px; position: relative;"><canvas id="chartPyaEvolucionPedidos"></canvas></div>
+        </div>
+        <div style="background-color: #1a202c; border: 1px solid #2d3748; padding: 20px; border-radius: 10px;">
+            <h4 style="color: #ffffff; font-size: 15px; margin-top: 0; margin-bottom: 15px;">Pedidos por Día </h4>
+            <div style="height: 250px; position: relative;"><canvas id="chartPyaPedidosDia"></canvas></div>
+        </div>
+    </div>
+
+    <!-- BLOQUE 2: DEMORAS, TIEMPO PREP Y TIEMPO NO DISPONIBLE -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-bottom: 25px;">
+        <div style="background-color: #1a202c; border: 1px solid #2d3748; padding: 20px; border-radius: 10px;">
+            <h4 style="color: #ffffff; font-size: 15px; margin-top: 0; margin-bottom: 15px;">Distribución de Demoras</h4>
+            <div style="height: 230px; position: relative;"><canvas id="chartPyaDemoras"></canvas></div>
+        </div>
+        <div style="background-color: #1a202c; border: 1px solid #2d3748; padding: 20px; border-radius: 10px;">
+            <h4 style="color: #ffffff; font-size: 15px; margin-top: 0; margin-bottom: 15px;">Evolución Tiempo Preparación</h4>
+            <div style="height: 230px; position: relative;"><canvas id="chartPyaTiempoPrep"></canvas></div>
+        </div>
+        <div style="background-color: #1a202c; border: 1px solid #2d3748; padding: 20px; border-radius: 10px;">
+            <h4 style="color: #ffffff; font-size: 15px; margin-top: 0; margin-bottom: 15px;">Tiempo No Disponible </h4>
+            <div style="height: 230px; position: relative;"><canvas id="chartPyaTiempoNoDisp"></canvas></div>
+        </div>
+    </div>
+
+    <!-- BLOQUE 3: CALIDAD Y RANKINGS -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+        <div style="background-color: #1a202c; border: 1px solid #2d3748; padding: 20px; border-radius: 10px;">
+            <h4 style="color: #ffffff; font-size: 15px; margin-top: 0; margin-bottom: 15px;">% Listo para Entrega</h4>
+            <div style="height: 220px; position: relative;"><canvas id="chartPyaPorcentajeEntrega"></canvas></div>
+        </div>
+        <div style="background-color: #1a202c; border: 1px solid #2d3748; padding: 20px; border-radius: 10px;">
+            <h4 style="color: #ffffff; font-size: 15px; margin-top: 0; margin-bottom: 15px;">Evolución Reclamos</h4>
+            <div style="height: 220px; position: relative;"><canvas id="chartPyaReclamos"></canvas></div>
+        </div>
+        <div style="background-color: #1a202c; border: 1px solid #2d3748; padding: 20px; border-radius: 10px;">
+            <h4 style="color: #48bb78; font-size: 15px; margin-top: 0; margin-bottom: 15px;">🟢 Top 5 Más Vendidos (Filtrado)</h4>
+            <div id="listaPyaTopMas" style="color: #e2e8f0; font-size: 14px;"></div>
+        </div>
+        <div style="background-color: #1a202c; border: 1px solid #2d3748; padding: 20px; border-radius: 10px;">
+            <h4 style="color: #f56565; font-size: 15px; margin-top: 0; margin-bottom: 15px;">🔻 Top 5 Menos Vendidos (Filtrado)</h4>
+            <div id="listaPyaTopMenos" style="color: #e2e8f0; font-size: 14px;"></div>
+        </div>
+    </div>
+
+</div>
+</section>
+
+  <!-- =========================
+     MÓDULO PRECIOS
+========================= -->
+<section id="precios" class="modulo" style="display:none;">
+
+    <div class="precios-container">
+
+        <!-- ENCABEZADO + FILTRO -->
+        <div class="precios-filtros">
+            <label for="selectFechaPrecios" style="color:#94a3b8;">
+                📅 Seleccionar mes:
+            </label>
+
+            <select id="selectFechaPrecios"></select>
+
+            <input
+                type="text"
+                id="buscarProductoPrecio"
+                placeholder="Buscar producto o proveedor..."
+                style="
+                    background:#0f172a;
+                    color:#fff;
+                    border:1px solid #475569;
+                    padding:8px 12px;
+                    border-radius:6px;
+                    outline:none;
+                    flex:1;
+                    min-width:220px;
+                "
+            >
+        </div>
+
+
+        <!-- KPIs -->
+        <div class="precios-kpis">
+
+            <div class="kpi-card">
+                <span>🍳 Aumento promedio Cocina</span>
+                <h3 id="kpiCocina">0.0%</h3>
+            </div>
+
+            <div class="kpi-card">
+                <span>🍷 Aumento promedio Salón</span>
+                <h3 id="kpiSalon">0.0%</h3>
+            </div>
+
+            <div class="kpi-card">
+                <span>📊 Aumento promedio General</span>
+                <h3 id="kpiGeneral">0.0%</h3>
+            </div>
+
+            <div class="kpi-card">
+                <span>🚨 Mayor aumento individual</span>
+                <h3 id="kpiMaxAumento">0%</h3>
+                <small
+                    id="kpiMaxAumentoDetalle"
+                    style="color:#94a3b8;"
+                >
+                    Sin subas registradas
+                </small>
+            </div>
+
+        </div>
+
+
+        <!-- GRÁFICO DE EVOLUCIÓN + PROVEEDORES -->
+        <div class="precios-grid-charts">
+
+            <div class="chart-box" style="height:320px;">
+
+                <h4 style="margin:0 0 10px 0; color:#94a3b8;">
+                    📈 Evolución Inflacionaria
+                    (% Aumento Mes a Mes)
+                </h4>
+
+                <div style="height:250px; position:relative;">
+                    <canvas id="chartEvolucionPrecios"></canvas>
+                </div>
+
+            </div>
+
+
+            <div class="chart-box">
+
+                <h4 style="margin:0 0 10px 0; color:#94a3b8;">
+                    🏢 Top Proveedores del Mes
+                </h4>
+
+                <div id="rankingProveedoresMes"></div>
+
+            </div>
+
+        </div>
+
+
+        <!-- RANKINGS -->
+        <div class="precios-rankings-grid">
+
+            <div class="ranking-card">
+
+                <h4 style="color:#f87171;">
+                    🍳 Top Aumentos Insumos Cocina
+                </h4>
+
+                <div id="topAumentosCocina"></div>
+
+            </div>
+
+
+            <div class="ranking-card">
+
+                <h4 style="color:#38bdf8;">
+                    🍷 Top Aumentos Insumos Salón
+                </h4>
+
+                <div id="topAumentosSalon"></div>
+
+            </div>
+
+        </div>
+
+
+        <!-- TABLA DETALLADA -->
+        <div class="tabla-precios-wrapper">
+
+            <div style="
+                display:flex;
+                justify-content:space-between;
+                align-items:center;
+                margin-bottom:12px;
+                gap:15px;
+            ">
+
+                <h4 style="margin:0;">
+                    📋 Detalle de Insumos y Variación (%)
+                </h4>
+
+            </div>
+
+            <table id="tablaDetallePrecios">
+                <!-- Se genera dinámicamente por precios.js -->
+            </table>
+
+        </div>
+
+    </div>
+
+</section>
+
+    <script src="js/data.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/analytics.js"></script>
+    <script src="js/summary.js"></script>
+    <script src="js/mozos.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+   <script src="js/precios.js"></script>
+   <script src="js/pedidosya.js"></script>
+    <script src="js/delivery.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/cocina.js"></script>
+    <script src="js/cocinaData.js"></script>
+    <script src="js/cocinaCharts.js"></script>
+    <script src="js/cocinaAnalytics.js"></script>
+    <script src="js/app.js"></script>
+    </body>
+
+</html>
